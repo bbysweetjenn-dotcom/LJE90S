@@ -44,14 +44,14 @@ import {
   PREMIUM_DAYS,
   type Entitlement,
   type StoredUser,
-} from '@/context/AuthContext';
-import Navbar, { type PageId } from '@/components/Navbar';
-import HomePage from '@/pages/HomePage';
-import AuthPage from '@/pages/AuthPage';
-import ToolsPage from '@/pages/ToolsPage';
-import StorePage from '@/pages/StorePage';
-import SupporterPage from '@/pages/SupporterPage';
-import { TOOL_CATEGORIES } from '@/data/tools';
+} from './AuthContext';
+import Navbar, { type PageId } from './Navbar';
+import HomePage from './HomePage';
+import AuthPage from './AuthPage';
+import ToolsPage from './ToolsPage';
+import StorePage from './StorePage';
+import SupporterPage from './SupporterPage';
+import { TOOL_CATEGORIES } from './tools';
 
 /* =====================================================================
  *  KONFIGURASI
@@ -212,13 +212,71 @@ function findTool(name: string) {
   return null;
 }
 
+type FlowerParticle = {
+  id: number;
+  left: number;
+  size: number;
+  delay: number;
+  duration: number;
+  color: 'white' | 'yellow';
+  glyph: '✽' | '✿';
+};
+
+function FlowerRain() {
+  const [flowers, setFlowers] = useState<FlowerParticle[]>([]);
+
+  useEffect(() => {
+    let nextId = 0;
+    const handleClick = (event: MouseEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (!target?.closest('button')) return;
+      const batch: FlowerParticle[] = Array.from({ length: 10 }, (_, index) => ({
+        id: nextId++,
+        left: Math.random() * 100,
+        size: 14 + Math.random() * 18,
+        delay: Math.random() * 0.35,
+        duration: 1.7 + Math.random() * 0.55,
+        color: index % 3 === 0 ? 'white' : 'yellow',
+        glyph: index % 2 === 0 ? '✽' : '✿',
+      }));
+      setFlowers((current) => [...current.slice(-30), ...batch]);
+      window.setTimeout(() => {
+        const ids = new Set(batch.map((flower) => flower.id));
+        setFlowers((current) => current.filter((flower) => !ids.has(flower.id)));
+      }, 2400);
+    };
+
+    document.addEventListener('click', handleClick);
+    return () => document.removeEventListener('click', handleClick);
+  }, []);
+
+  return (
+    <div className="flower-rain" aria-hidden="true">
+      {flowers.map((flower) => (
+        <span
+          key={flower.id}
+          className={`flower-particle flower-${flower.color}`}
+          style={{
+            left: `${flower.left}%`,
+            fontSize: `${flower.size}px`,
+            animationDelay: `${flower.delay}s`,
+            animationDuration: `${flower.duration}s`,
+          }}
+        >
+          {flower.glyph}
+        </span>
+      ))}
+    </div>
+  );
+}
+
 /* =====================================================================
- *  KOMPONEN UI (hitam - putih - biru)
+ *  KOMPONEN UI (Y2K Dreamy Sky)
  * ===================================================================== */
 
 const fieldCls =
-  'w-full rounded-xl border border-white/10 bg-white/[0.04] px-4 py-2.5 text-sm text-white placeholder:text-slate-500 outline-none transition focus:border-brand-light focus:ring-2 focus:ring-brand/30';
-const cardCls = 'rounded-2xl border border-white/10 bg-white/[0.03] p-5';
+  'w-full rounded-xl border border-white/60 bg-white/55 px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-600 outline-none transition focus:border-purple-500 focus:ring-2 focus:ring-purple-300/60';
+const cardCls = 'glass-panel rounded-2xl border border-white/70 p-5';
 
 function ToolPage({
   name,
@@ -7242,7 +7300,8 @@ function Shell() {
   }
 
   return (
-    <div className="min-h-screen bg-ink font-sans text-slate-100 antialiased">
+    <div className="min-h-screen font-sans text-slate-100 antialiased">
+      <FlowerRain />
       {isOwner && (
         <div className="flex flex-wrap items-center justify-center gap-3 border-b border-brand-light/30 bg-brand/15 px-4 py-2">
           <span className="text-sm font-black uppercase tracking-[0.25em] text-brand-light">OWNER - LJE90</span>

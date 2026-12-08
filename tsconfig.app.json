@@ -17,7 +17,7 @@
     /* Path alias — depth-invariant imports for src (@/foo === src/foo from any file) */
     "baseUrl": ".",
     "paths": {
-      "@/*": ["src/*"]
+      "@/*": ["*"]
     },
 
     /* Linting */
@@ -26,5 +26,5 @@
     "noUnusedParameters": false,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["src"]
+  "include": ["App.tsx", "AuthContext.tsx", "AuthPage.tsx", "HomePage.tsx", "Logo3D.tsx", "Navbar.tsx", "StorePage.tsx", "SupporterPage.tsx", "ToolsPage.tsx", "main.tsx", "tools.ts", "vite-env.d.ts"]
 }

@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react';
 import { Search, Lock, Wrench } from 'lucide-react';
-import { TOOL_CATEGORIES, type Tool } from '@/data/tools';
-import type { PageId } from '@/components/Navbar';
-import { useAuth } from '@/context/AuthContext';
+import { TOOL_CATEGORIES, type Tool } from './tools';
+import type { PageId } from './Navbar';
+import { useAuth } from './AuthContext';
 
 interface ToolsPageProps {
   onNavigate: (page: PageId) => void;
@@ -57,7 +57,7 @@ export default function ToolsPage({ onNavigate }: ToolsPageProps) {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Cari tools..."
-            className="w-full rounded-2xl border border-white/10 bg-white/[0.04] py-3.5 pl-11 pr-4 text-sm text-white placeholder:text-slate-500 outline-none transition focus:border-brand-light focus:ring-2 focus:ring-brand/30"
+            className="w-full rounded-2xl border border-white/80 bg-white/60 py-3.5 pl-11 pr-4 text-sm text-indigo-950 placeholder:text-indigo-900/60 outline-none transition focus:border-purple-400 focus:ring-2 focus:ring-purple-300/50 backdrop-blur-md"
           />
         </div>
 

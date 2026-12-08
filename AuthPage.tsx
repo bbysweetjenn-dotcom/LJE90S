@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { AudioLines, Loader2 } from 'lucide-react';
-import { useAuth } from '@/context/AuthContext';
+import { useAuth } from './AuthContext';
 
 interface AuthPageProps {
   onBack: () => void;
@@ -24,11 +24,11 @@ export default function AuthPage({ onBack }: AuthPageProps) {
   }
 
   return (
-    <div className="flex min-h-[calc(100vh-4rem)] items-center justify-center bg-slate-50 px-4 py-12">
+    <div className="flex min-h-[calc(100vh-4rem)] items-center justify-center px-4 py-12">
       <div className="w-full max-w-md">
-        <div className="rounded-2xl border border-slate-200 bg-white p-8 shadow-xl shadow-slate-200/50">
+        <div className="glass-panel rounded-3xl border border-white/80 p-8 shadow-2xl">
           <div className="mb-8 text-center">
-            <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-600 text-white">
+            <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-purple-600 to-sky-400 text-white shadow-lg shadow-purple-500/30">
               <AudioLines size={28} />
             </span>
             <h1 className="mt-4 text-2xl font-extrabold text-slate-900">
@@ -79,7 +79,7 @@ export default function AuthPage({ onBack }: AuthPageProps) {
             <button
               type="submit"
               disabled={busy}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 py-3 text-sm font-semibold text-white transition hover:bg-blue-500 disabled:opacity-60"
+              className="btn btn-primary flex w-full items-center justify-center gap-2 py-3 text-sm font-semibold disabled:opacity-60"
             >
               {busy && <Loader2 size={16} className="animate-spin" />}
               {mode === 'signin' ? 'Masuk' : 'Daftar'}

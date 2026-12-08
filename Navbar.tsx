@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Menu, X, ChevronDown, Coins, LogIn, LogOut } from 'lucide-react';
-import Logo3D from '@/components/Logo3D';
-import { useAuth } from '@/context/AuthContext';
+import Logo3D from './Logo3D';
+import { useAuth } from './AuthContext';
 
 export type PageId =
   | 'home'
@@ -57,7 +57,7 @@ export default function Navbar({ page, onNavigate }: NavbarProps) {
   const linkClass = (p: PageId) => {
     const active = p === page || (p === 'tools' && page.startsWith('tool-'));
     return `rounded-lg px-3 py-2 text-sm font-semibold tracking-wide transition-colors ${
-      active ? 'text-brand-light' : 'text-slate-200 hover:text-white'
+      active ? 'text-purple-700' : 'text-indigo-950 hover:text-purple-700'
     }`;
   };
 
@@ -102,7 +102,7 @@ export default function Navbar({ page, onNavigate }: NavbarProps) {
   }
 
   return (
-    <header className="sticky top-0 z-50 border-b border-white/10 bg-ink/90 backdrop-blur">
+    <header className="sticky top-0 z-50 border-b border-white/70 bg-white/35 shadow-lg shadow-blue-900/10 backdrop-blur-xl">
       <nav className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4">
         <button onClick={() => go('home')} className="flex items-center gap-3" aria-label="Beranda">
           <Logo3D size={38} hoverable />

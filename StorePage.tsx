@@ -1,5 +1,5 @@
 import { ShoppingCart, Check } from 'lucide-react';
-import type { PageId } from '@/components/Navbar';
+import type { PageId } from './Navbar';
 
 interface Props {
   onNavigate: (page: PageId) => void;

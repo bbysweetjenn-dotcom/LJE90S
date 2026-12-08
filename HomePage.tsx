@@ -1,7 +1,7 @@
 import { Users, Gamepad2, Music, Zap, ArrowRight, Wrench, Crown } from 'lucide-react';
-import Logo3D from '@/components/Logo3D';
-import type { PageId } from '@/components/Navbar';
-import { useAuth } from '@/context/AuthContext';
+import Logo3D from './Logo3D';
+import type { PageId } from './Navbar';
+import { useAuth } from './AuthContext';
 
 interface HomePageProps {
   onNavigate: (page: PageId) => void;
@@ -53,7 +53,7 @@ export default function HomePage({ onNavigate }: HomePageProps) {
       </section>
 
       {/* Stats */}
-      <section className="border-y border-white/10 bg-white/[0.02]">
+      <section className="border-y border-white/60 bg-white/20 backdrop-blur-md">
         <div className="mx-auto grid max-w-6xl grid-cols-2 gap-8 px-4 py-12 md:grid-cols-4">
           {stats.map((s) => (
             <div key={s.label} className="text-center">
