@@ -43,7 +43,7 @@ export default function ToolsPage({ onNavigate }: ToolsPageProps) {
             Tools LJE90S
           </span>
           <h1 className="mt-4 text-4xl font-extrabold text-white md:text-5xl">TOOLS</h1>
-          <p className="mt-2 text-sm text-slate-400">
+          <p className="mt-2 text-sm font-medium text-slate-700">
             Semua tools kreator Roblox dalam satu tempat.
           </p>
         </div>
@@ -62,7 +62,7 @@ export default function ToolsPage({ onNavigate }: ToolsPageProps) {
         </div>
 
         {filtered.length === 0 && (
-          <p className="mt-16 text-center text-sm text-slate-500">
+          <p className="mt-16 text-center text-sm font-medium text-slate-700">
             Tools tidak ditemukan. Coba kata kunci lain.
           </p>
         )}
@@ -81,17 +81,17 @@ export default function ToolsPage({ onNavigate }: ToolsPageProps) {
                     <button
                       key={tool.name}
                       onClick={() => openTool(tool)}
-                      className="tool-card group relative flex flex-col items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-6 text-center"
+                      className="tool-card group relative flex flex-col items-center gap-3 rounded-2xl border border-white/70 bg-white/50 px-4 py-6 text-center"
                     >
                       {needsLogin && (
                         <span className="absolute right-2.5 top-2.5 rounded-md bg-brand/30 p-1 text-brand-light">
                           <Lock size={12} />
                         </span>
                       )}
-                      <span className="tool-icon flex h-11 w-11 items-center justify-center rounded-xl bg-brand/20 text-brand-light">
+                      <span className="tool-icon flex h-11 w-11 items-center justify-center rounded-xl bg-violet-200/70 text-violet-800">
                         <tool.icon size={22} />
                       </span>
-                      <span className="text-xs font-semibold leading-snug text-slate-200 group-hover:text-white">
+                      <span className="text-xs font-semibold leading-snug text-slate-800 group-hover:text-violet-950">
                         {tool.name}
                       </span>
                     </button>

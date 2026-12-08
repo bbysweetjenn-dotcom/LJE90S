@@ -59,7 +59,7 @@ export default function HomePage({ onNavigate }: HomePageProps) {
             <div key={s.label} className="text-center">
               <s.icon className="mx-auto text-brand-light" size={24} />
               <p className="mt-2 text-3xl font-extrabold text-white">{s.value}</p>
-              <p className="text-xs font-medium uppercase tracking-wider text-slate-400">
+              <p className="text-xs font-semibold uppercase tracking-wider text-slate-700">
                 {s.label}
               </p>
             </div>
@@ -92,20 +92,20 @@ export default function HomePage({ onNavigate }: HomePageProps) {
           ].map((f) => (
             <div
               key={f.title}
-              className="tool-card rounded-2xl border border-white/10 bg-white/[0.03] p-8"
+              className="tool-card rounded-2xl border border-white/70 bg-white/50 p-8"
             >
               <span className="tool-icon flex h-12 w-12 items-center justify-center rounded-xl bg-brand text-white">
                 <f.icon size={24} />
               </span>
               <h3 className="mt-5 text-lg font-bold text-white">{f.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-slate-400">{f.desc}</p>
+              <p className="mt-2 text-sm leading-relaxed text-slate-700">{f.desc}</p>
             </div>
           ))}
         </div>
       </section>
 
       <footer className="border-t border-white/10 py-8">
-        <p className="text-center text-sm text-slate-500">
+        <p className="text-center text-sm font-medium text-slate-700">
           &copy; {new Date().getFullYear()} LJE90S STUDIO. Komunitas Roblox.
         </p>
       </footer>

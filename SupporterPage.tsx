@@ -51,8 +51,8 @@ export default function SupporterPage() {
               key={t.name}
               className={`tool-card relative flex flex-col rounded-2xl border p-8 ${
                 i === 1
-                  ? 'border-brand-light bg-brand/10 shadow-2xl shadow-brand/20'
-                  : 'border-white/10 bg-white/[0.03]'
+                  ? 'border-violet-300 bg-violet-100/60 shadow-2xl shadow-violet-900/15'
+                  : 'border-white/70 bg-white/50'
               }`}
             >
               {i === 1 && (
@@ -63,12 +63,12 @@ export default function SupporterPage() {
               <h2 className="text-center text-lg font-black uppercase tracking-widest text-white">
                 {t.name}
               </h2>
-              <p className="mt-2 text-center text-2xl font-extrabold text-brand-light">
+              <p className="mt-2 text-center text-2xl font-extrabold text-violet-800">
                 {t.price}
               </p>
               <ul className="mt-6 flex-1 space-y-3">
                 {t.perks.map((p) => (
-                  <li key={p} className="flex items-start gap-2 text-sm text-slate-300">
+                  <li key={p} className="flex items-start gap-2 text-sm text-slate-700">
                     <Check size={16} className="mt-0.5 shrink-0 text-brand-light" />
                     {p}
                   </li>
@@ -82,7 +82,7 @@ export default function SupporterPage() {
           ))}
         </div>
 
-        <p className="mt-10 text-center text-xs text-slate-500">
+        <p className="mt-10 text-center text-xs font-medium text-slate-700">
           Pembayaran supporter akan segera diaktifkan. Hubungi admin untuk pendaftaran manual.
         </p>
       </div>

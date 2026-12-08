@@ -57,7 +57,7 @@ export default function Navbar({ page, onNavigate }: NavbarProps) {
   const linkClass = (p: PageId) => {
     const active = p === page || (p === 'tools' && page.startsWith('tool-'));
     return `rounded-lg px-3 py-2 text-sm font-semibold tracking-wide transition-colors ${
-      active ? 'text-purple-700' : 'text-indigo-950 hover:text-purple-700'
+      active ? 'text-violet-800' : 'text-slate-800 hover:text-violet-800'
     }`;
   };
 
@@ -110,7 +110,7 @@ export default function Navbar({ page, onNavigate }: NavbarProps) {
             <span className="block text-base font-extrabold tracking-tight text-white">
               LJE90S <span className="text-brand-light">STUDIO</span>
             </span>
-            <span className="block text-[10px] font-medium uppercase tracking-[0.2em] text-slate-400">
+            <span className="block text-[10px] font-medium uppercase tracking-[0.2em] text-slate-700">
               Roblox Community
             </span>
           </span>
@@ -132,12 +132,12 @@ export default function Navbar({ page, onNavigate }: NavbarProps) {
                   />
                 </button>
                 {toolsOpen && (
-                  <div className="animate-fadeSlideDown absolute right-0 mt-2 w-64 overflow-hidden rounded-2xl border border-white/10 bg-[#0b1020] shadow-2xl shadow-brand/20">
+                  <div className="animate-fadeSlideDown absolute right-0 mt-2 w-64 overflow-hidden rounded-2xl border border-white/80 bg-white/75 shadow-2xl shadow-blue-900/20 backdrop-blur-xl">
                     {dropdownItems.map((item) => (
                       <button
                         key={item.page}
                         onClick={() => go(item.page)}
-                        className="block w-full px-4 py-2.5 text-left text-sm text-slate-300 transition-colors hover:bg-brand/20 hover:text-white"
+                        className="block w-full px-4 py-2.5 text-left text-sm font-medium text-slate-800 transition-colors hover:bg-violet-100/80 hover:text-violet-900"
                       >
                         {item.label}
                       </button>
@@ -184,13 +184,13 @@ export default function Navbar({ page, onNavigate }: NavbarProps) {
 
       {/* Mobile menu */}
       {mobileOpen && (
-        <div className="animate-fadeSlideDown space-y-1 border-t border-white/10 bg-ink px-4 py-4 lg:hidden">
+        <div className="animate-fadeSlideDown space-y-1 border-t border-white/70 bg-white/55 px-4 py-4 backdrop-blur-xl lg:hidden">
           {mainLinks.map((l) => (
             <button
               key={l.label}
               onClick={() => go(l.page)}
               className={`block w-full rounded-lg px-3 py-2.5 text-left text-sm font-semibold ${
-                page === l.page ? 'bg-brand/20 text-brand-light' : 'text-slate-200'
+                page === l.page ? 'bg-violet-200/70 text-violet-900' : 'text-slate-800'
               }`}
             >
               {l.label}

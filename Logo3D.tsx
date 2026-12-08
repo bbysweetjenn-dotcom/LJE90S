@@ -8,7 +8,7 @@ export default function Logo3D({ size, hoverable = false, className = '' }: Logo
   return (
     <div className={`logo-3d-scene ${hoverable ? 'logo-3d-hover' : ''} ${className}`}>
       <img
-        src="/lje90-cloud-logo.png"
+        src="/1796679512129.jpg"
         alt="LJE90S STUDIO"
         width={size}
         height="auto"
