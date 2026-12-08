@@ -102,7 +102,7 @@ export default function Navbar({ page, onNavigate }: NavbarProps) {
   }
 
   return (
-    <header className="sticky top-0 z-50 border-b border-white/70 bg-white/35 shadow-lg shadow-blue-900/10 backdrop-blur-xl">
+    <header className="site-header sticky top-0 z-50 border-b border-white/70 bg-white/35 shadow-lg shadow-blue-900/10 backdrop-blur-xl">
       <nav className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4">
         <button onClick={() => go('home')} className="flex items-center gap-3" aria-label="Beranda">
           <Logo3D size={38} hoverable />

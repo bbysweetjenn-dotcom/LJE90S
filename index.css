@@ -3,7 +3,7 @@
 @tailwind utilities;
 
 :root {
-  font-family: 'Trebuchet MS', 'Arial Rounded MT Bold', ui-rounded, system-ui, sans-serif;
+  font-family: 'Fredoka', 'Arial Rounded MT Bold', ui-rounded, system-ui, sans-serif;
   color: #172554;
   background: #7dd3fc;
   font-synthesis: none;
@@ -46,6 +46,28 @@ input,
 textarea,
 select {
   font: inherit;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+button,
+nav a,
+nav button {
+  font-family: 'Fredoka', 'Arial Rounded MT Bold', ui-rounded, system-ui, sans-serif;
+  font-weight: 600;
+  letter-spacing: 0.015em;
+  -webkit-text-stroke: 0.45px rgba(216, 180, 254, 0.95);
+  text-shadow: 0 2px 0 rgba(126, 34, 206, 0.5), 0 4px 12px rgba(255, 255, 255, 0.65), 0 8px 20px rgba(76, 29, 149, 0.22);
+}
+
+.site-header button,
+.site-header nav a,
+.btn {
+  color: #fff !important;
 }
 
 button:focus-visible,
@@ -116,7 +138,7 @@ select:focus-visible {
 }
 
 .btn-ghost {
-  color: #312e81 !important;
+  color: #fff !important;
   border: 1px solid rgba(255, 255, 255, 0.9);
   background: rgba(255, 255, 255, 0.52) !important;
   box-shadow: 0 8px 20px rgba(30, 64, 175, 0.1);
@@ -137,7 +159,6 @@ select:focus-visible {
 .logo-3d {
   transform-style: preserve-3d;
   animation: logoSpin 14s linear infinite;
-  border-radius: 24%;
   filter: drop-shadow(0 0 10px rgba(168, 85, 247, 0.95)) drop-shadow(0 0 30px rgba(126, 34, 206, 0.55));
   transition: transform 0.2s ease;
 }
@@ -154,7 +175,10 @@ select:focus-visible {
 
 .text-gradient-animated {
   color: #fff;
-  text-shadow: 0 4px 0 rgba(126, 34, 206, 0.72), 0 8px 24px rgba(76, 29, 149, 0.58);
+  font-family: 'Fredoka', 'Arial Rounded MT Bold', ui-rounded, system-ui, sans-serif;
+  font-weight: 700;
+  -webkit-text-stroke: 1px #c084fc;
+  text-shadow: 0 4px 0 rgba(126, 34, 206, 0.72), 0 0 10px rgba(255, 255, 255, 0.9), 0 8px 24px rgba(76, 29, 149, 0.58);
   animation: titleFloat 4s ease-in-out infinite;
 }
 
