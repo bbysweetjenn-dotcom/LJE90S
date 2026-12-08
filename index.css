@@ -3,7 +3,7 @@
 @tailwind utilities;
 
 :root {
-  font-family: 'Nunito', 'Arial Rounded MT Bold', ui-rounded, system-ui, sans-serif;
+  font-family: 'Baloo 2', 'Arial Rounded MT Bold', ui-rounded, system-ui, sans-serif;
   color: #172554;
   background: #7dd3fc;
   font-synthesis: none;
@@ -81,8 +81,9 @@ input,
 select,
 textarea,
 a {
-  font-family: 'Nunito', 'Arial Rounded MT Bold', ui-rounded, system-ui, sans-serif;
+  font-family: 'Baloo 2', 'Arial Rounded MT Bold', ui-rounded, system-ui, sans-serif;
   font-weight: 500;
+  letter-spacing: 0.005em;
 }
 
 .font-mono {
@@ -175,12 +176,38 @@ select:focus-visible {
   box-shadow: 0 12px 28px rgba(124, 58, 237, 0.32);
 }
 
-/* Supplied logo image, kept as a slow Y2K spin with violet glow. */
+/* Transparent TV lockup with a slow Y2K spin and attached slime. */
 .logo-3d-scene {
+  position: relative;
+  display: inline-flex;
   perspective: 900px;
+  isolation: isolate;
+}
+
+.logo-lockup {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0.2rem 0.35rem 0.35rem;
+}
+
+.logo-wordmark {
+  position: relative;
+  z-index: 4;
+  color: #fff;
+  font-family: 'Baloo 2', 'Arial Rounded MT Bold', ui-rounded, system-ui, sans-serif;
+  font-weight: 800;
+  line-height: 0.86;
+  letter-spacing: 0.01em;
+  -webkit-text-stroke: 0.7px #d8b4fe;
+  text-shadow: 0 2px 0 #a78bfa, 0 4px 0 rgba(56, 189, 248, 0.5), 0 7px 12px rgba(14, 116, 144, 0.3);
+  white-space: nowrap;
 }
 
 .logo-3d {
+  position: relative;
+  z-index: 2;
   transform-style: preserve-3d;
   animation: logoSpin 14s linear infinite;
   filter: drop-shadow(0 0 10px rgba(168, 85, 247, 0.95)) drop-shadow(0 0 30px rgba(126, 34, 206, 0.55));
@@ -190,6 +217,66 @@ select:focus-visible {
 .logo-3d-hover:hover .logo-3d {
   animation-duration: 5s;
   filter: drop-shadow(0 0 14px rgba(216, 180, 254, 1)) drop-shadow(0 0 38px rgba(126, 34, 206, 0.7));
+}
+
+.logo-slime {
+  position: absolute;
+  z-index: 3;
+  display: block;
+  background: linear-gradient(145deg, #c084fc 0%, #9333ea 48%, #6d28d9 100%);
+  border-radius: 70% 30% 58% 42%;
+  filter: drop-shadow(0 4px 7px rgba(109, 40, 217, 0.36));
+  pointer-events: none;
+}
+
+.logo-slime-a {
+  top: 14%;
+  left: 4%;
+  width: 24%;
+  height: 30%;
+  transform: rotate(-28deg);
+}
+
+.logo-slime-b {
+  top: 22%;
+  right: 2%;
+  width: 21%;
+  height: 34%;
+  transform: rotate(27deg);
+}
+
+.logo-slime-c {
+  right: 22%;
+  bottom: 3%;
+  width: 17%;
+  height: 22%;
+  transform: rotate(12deg);
+}
+
+.slime-rain {
+  position: fixed;
+  inset: 0;
+  z-index: 4;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.slime-particle {
+  position: absolute;
+  top: -3rem;
+  display: block;
+  background: linear-gradient(145deg, rgba(216, 180, 254, 0.95), rgba(126, 34, 206, 0.92) 55%, rgba(76, 29, 149, 0.9));
+  border-radius: 70% 30% 58% 42%;
+  box-shadow: 0 0 12px rgba(168, 85, 247, 0.5), inset 2px 2px 5px rgba(255, 255, 255, 0.45);
+  opacity: 0;
+  animation: slimeDrip ease-in-out infinite;
+}
+
+@keyframes slimeDrip {
+  0% { opacity: 0; transform: translate3d(0, -8vh, 0) rotate(-18deg) scale(0.72); }
+  14% { opacity: 0.86; }
+  72% { opacity: 0.72; }
+  100% { opacity: 0; transform: translate3d(5vw, 112vh, 0) rotate(220deg) scale(1.08); }
 }
 
 @keyframes logoSpin {

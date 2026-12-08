@@ -26,7 +26,7 @@ export default function HomePage({ onNavigate }: HomePageProps) {
         <div className="relative mx-auto flex max-w-5xl flex-col items-center px-4 py-20 text-center md:py-28">
           <Logo3D size={140} />
           <h1 className="text-gradient-animated mt-10 text-6xl font-black leading-none tracking-tight md:text-8xl">
-            LJE90STUDIO
+            LJE90S
           </h1>
           <p className="mx-auto mt-6 max-w-xl text-base leading-relaxed text-slate-300 md:text-lg">
             Komunitas Roblox LJE90S STUDIO. Kumpulan tools kreatif, musik approved, dan

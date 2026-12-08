@@ -52,6 +52,7 @@ import ToolsPage from './ToolsPage';
 import StorePage from './StorePage';
 import SupporterPage from './SupporterPage';
 import { TOOL_CATEGORIES } from './tools';
+import { SlimeRain } from './Logo3D';
 
 /* =====================================================================
  *  KONFIGURASI
@@ -7301,6 +7302,7 @@ function Shell() {
 
   return (
     <div className="min-h-screen font-sans text-slate-100 antialiased">
+      <SlimeRain />
       <FlowerRain />
       {isOwner && (
         <div className="flex flex-wrap items-center justify-center gap-3 border-b border-brand-light/30 bg-brand/15 px-4 py-2">
