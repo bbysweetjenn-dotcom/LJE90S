@@ -14,6 +14,14 @@ type SlimeParticle = {
   rotate: number;
 };
 
+type SlimeBubble = {
+  left: number;
+  top: number;
+  size: number;
+  delay: number;
+  duration: number;
+};
+
 const slimeParticles: SlimeParticle[] = [
   { left: 7, top: -8, width: 18, height: 35, delay: 0, duration: 12, rotate: -18 },
   { left: 18, top: 18, width: 10, height: 18, delay: 2.2, duration: 10, rotate: 22 },
@@ -28,12 +36,28 @@ const slimeParticles: SlimeParticle[] = [
   { left: 94, top: 43, width: 12, height: 23, delay: 10.5, duration: 14, rotate: 17 },
 ];
 
+const slimeBubbles: SlimeBubble[] = [
+  { left: 18, top: 22, size: 34, delay: 0.5, duration: 9 },
+  { left: 29, top: 34, size: 18, delay: 2.8, duration: 8 },
+  { left: 66, top: 18, size: 42, delay: 1.8, duration: 11 },
+  { left: 78, top: 38, size: 22, delay: 4.2, duration: 9 },
+  { left: 86, top: 67, size: 52, delay: 5.8, duration: 12 },
+  { left: 8, top: 72, size: 24, delay: 7.1, duration: 10 },
+];
+
+const slimeSplashes: SlimeBubble[] = [
+  { left: 23, top: 14, size: 56, delay: 0, duration: 7 },
+  { left: 72, top: 9, size: 64, delay: 2.4, duration: 8 },
+  { left: 4, top: 44, size: 48, delay: 4.8, duration: 9 },
+  { left: 82, top: 52, size: 58, delay: 6.2, duration: 8 },
+];
+
 export function SlimeRain() {
   return (
     <div className="slime-rain" aria-hidden="true">
       {slimeParticles.map((particle, index) => (
         <span
-          key={index}
+          key={`drop-${index}`}
           className="slime-particle"
           style={{
             left: `${particle.left}%`,
@@ -43,6 +67,34 @@ export function SlimeRain() {
             animationDelay: `${particle.delay}s`,
             animationDuration: `${particle.duration}s`,
             rotate: `${particle.rotate}deg`,
+          }}
+        />
+      ))}
+      {slimeBubbles.map((bubble, index) => (
+        <span
+          key={`bubble-${index}`}
+          className="slime-bubble"
+          style={{
+            left: `${bubble.left}%`,
+            top: `${bubble.top}%`,
+            width: bubble.size,
+            height: bubble.size,
+            animationDelay: `${bubble.delay}s`,
+            animationDuration: `${bubble.duration}s`,
+          }}
+        />
+      ))}
+      {slimeSplashes.map((splash, index) => (
+        <span
+          key={`splash-${index}`}
+          className="slime-splash"
+          style={{
+            left: `${splash.left}%`,
+            top: `${splash.top}%`,
+            width: splash.size,
+            height: splash.size * 0.72,
+            animationDelay: `${splash.delay}s`,
+            animationDuration: `${splash.duration}s`,
           }}
         />
       ))}
