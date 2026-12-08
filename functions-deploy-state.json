@@ -1,0 +1,13 @@
+{
+  "projectId": "73462920",
+  "functions": {
+    "ai-assistant": {
+      "hasChanged": false,
+      "hash": "8ab477f5af5966cafcee2c70be2c499fca65a44ffdcb47d720d783ea51f73eb7"
+    },
+    "grant-animation-entitlement": {
+      "hasChanged": false,
+      "hash": "6ceaab6a4001dfb34de6835b43b5bb16bd1f90179e444371f01a1b3781889c61"
+    }
+  }
+}

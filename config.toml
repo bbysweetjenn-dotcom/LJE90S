@@ -1,0 +1,7 @@
+project_id = "lje90-studio"
+
+[functions.ai-assistant]
+verify_jwt = false
+
+[functions.grant-animation-entitlement]
+verify_jwt = true
