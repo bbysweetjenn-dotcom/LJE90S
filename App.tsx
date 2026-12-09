@@ -5012,10 +5012,15 @@ function basisQ(x: THREE.Vector3, y: THREE.Vector3): THREE.Quaternion | null {
 class RobloxRig {
   root = new THREE.Group();
   private b: Record<string, THREE.Group> = {};
-  private mat = new THREE.MeshStandardMaterial({ color: 0xa3a2a5, roughness: 0.85, metalness: 0.02 });
-  private edge = new THREE.LineBasicMaterial({ color: 0x4b5563 });
+  private mats: THREE.MeshStandardMaterial[] = [];
 
   constructor() {
+    /* R15 asli: badan membulat seperti plastik Roblox, bukan balok. */
+    const skin = this.plastic(0xf5cd30);
+    const shirt = this.plastic(0x0d69ac);
+    const pants = this.plastic(0x4b974b);
+    const face = this.plastic(0x1f2937);
+
     const mk = (name: string, parent: THREE.Object3D, x: number, y: number, z: number) => {
       const g = new THREE.Group();
       g.position.set(x, y, z);
@@ -5023,42 +5028,66 @@ class RobloxRig {
       this.b[name] = g;
       return g;
     };
+    const capsule = (parent: THREE.Object3D, r: number, len: number, x: number, y: number, z: number, mat: THREE.MeshStandardMaterial) => {
+      const m = new THREE.Mesh(new THREE.CapsuleGeometry(r, len, 6, 22), mat);
+      m.position.set(x, y, z);
+      m.castShadow = true;
+      m.receiveShadow = true;
+      parent.add(m);
+      return m;
+    };
+    const ball = (parent: THREE.Object3D, r: number, x: number, y: number, z: number, mat: THREE.MeshStandardMaterial) => {
+      const m = new THREE.Mesh(new THREE.SphereGeometry(r, 26, 20), mat);
+      m.position.set(x, y, z);
+      m.castShadow = true;
+      m.receiveShadow = true;
+      parent.add(m);
+      return m;
+    };
+
     const lower = mk('LowerTorso', this.root, 0, UL + LL + FOOT, 0);
-    this.box(lower, 2, 0.4, 1, 0, 0.2, 0);
+    capsule(lower, 0.42, 0.35, 0, 0.15, 0, shirt);
+    ball(lower, 0.42, 0, 0.05, 0, shirt);
     const upper = mk('UpperTorso', lower, 0, 0.4, 0);
-    this.box(upper, 2, UT, 1, 0, UT / 2, 0);
+    capsule(upper, 0.55, 0.75, 0, 0.7, 0, shirt);
+
     const head = mk('Head', upper, 0, UT, 0);
-    this.box(head, 1.2, 1.2, 1.2, 0, 0.62, 0);
-    const eye = new THREE.MeshBasicMaterial({ color: 0x1f2937 });
-    for (const sx of [-0.28, 0.28]) {
-      const e = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.2, 0.04), eye);
-      e.position.set(sx, 0.72, 0.61);
-      head.add(e);
+    ball(head, 0.6, 0, 0.55, 0, skin);
+    for (const sx of [-0.21, 0.21]) {
+      const eye = ball(head, 0.075, sx, 0.62, 0.5, face);
+      eye.scale.set(1, 1.5, 0.5);
     }
+    const smile = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.05, 10, 26, Math.PI), face);
+    smile.position.set(0, 0.44, 0.52);
+    smile.rotation.set(-0.12, 0, Math.PI);
+    head.add(smile);
+
     for (const [S, s] of [['L', 1], ['R', -1]] as const) {
-      const ua = mk(`${S}UpperArm`, upper, s * 1.5, UT - 0.2, 0);
-      this.box(ua, 1, UA, 1, 0, -UA / 2, 0);
+      const ua = mk(`${S}UpperArm`, upper, s * 0.82, UT - 0.25, 0);
+      ball(ua, 0.24, 0, 0, 0, skin);
+      capsule(ua, 0.22, 0.62, 0, -UA / 2, 0, skin);
       const la = mk(`${S}LowerArm`, ua, 0, -UA, 0);
-      this.box(la, 1, LA, 1, 0, -LA / 2, 0);
+      ball(la, 0.2, 0, 0, 0, skin);
+      capsule(la, 0.19, 0.56, 0, -LA / 2, 0, skin);
       const hd = mk(`${S}Hand`, la, 0, -LA, 0);
-      this.box(hd, 1, HAND, 1, 0, -HAND / 2, 0);
+      ball(hd, 0.26, 0, -0.05, 0, skin);
+
       const ul = mk(`${S}UpperLeg`, lower, s * 0.5, 0, 0);
-      this.box(ul, 1, UL, 1, 0, -UL / 2, 0);
+      ball(ul, 0.27, 0, 0, 0, pants);
+      capsule(ul, 0.26, 0.58, 0, -UL / 2, 0, pants);
       const ll = mk(`${S}LowerLeg`, ul, 0, -UL, 0);
-      this.box(ll, 1, LL, 1, 0, -LL / 2, 0);
+      ball(ll, 0.23, 0, 0, 0, pants);
+      capsule(ll, 0.22, 0.52, 0, -LL / 2, 0, pants);
       const ft = mk(`${S}Foot`, ll, 0, -LL, 0);
-      this.box(ft, 1, FOOT, 1.2, 0, -FOOT / 2, 0.1);
+      const shoe = capsule(ft, 0.18, 0.42, 0, -0.12, 0.16, pants);
+      shoe.rotation.x = Math.PI / 2;
     }
   }
 
-  private box(parent: THREE.Object3D, w: number, h: number, d: number, x: number, y: number, z: number) {
-    const geo = new THREE.BoxGeometry(w, h, d);
-    const m = new THREE.Mesh(geo, this.mat);
-    m.position.set(x, y, z);
-    m.castShadow = true;
-    m.receiveShadow = true;
-    m.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo), this.edge));
-    parent.add(m);
+  private plastic(color: number) {
+    const m = new THREE.MeshStandardMaterial({ color, roughness: 0.32, metalness: 0.02 });
+    this.mats.push(m);
+    return m;
   }
 
   dispose() {
@@ -5066,8 +5095,7 @@ class RobloxRig {
       const m = o as THREE.Mesh;
       if (m.geometry) m.geometry.dispose();
     });
-    this.mat.dispose();
-    this.edge.dispose();
+    for (const m of this.mats) m.dispose();
   }
 
   /** Terapkan pose dari landmark dunia MediaPipe (x kanan, y bawah, z menjauhi kamera). */
@@ -5236,7 +5264,8 @@ function motionJson(m: Motion, source: string) {
 /** Script animasi Roblox (Lua) dari gerakan video: menggerakkan Motor6D rig R15. */
 function motionLua(m: Motion, name: string): string {
   const step = Math.max(1, Math.round(m.fps / 15));
-  const J = [11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28];
+  // 1-12: bahu/siku/pergelangan & pinggul/lutut/pergelangan kaki; 13 hidung; 14-15 telinga (untuk leher)
+  const J = [11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28, 0, 7, 8];
   const rows: string[] = [];
   for (let i = 0; i < m.frames.length; i += step) {
     const f = m.frames[i];
@@ -5284,6 +5313,10 @@ local function norm(a)
 \treturn {a[1] / l, a[2] / l, a[3] / l}
 end
 
+local function mid(a, b)
+\treturn {(a[1] + b[1]) / 2, (a[2] + b[2]) / 2, (a[3] + b[3]) / 2}
+end
+
 local function lerp(a, b, t)
 \treturn {a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t, a[3] + (b[3] - a[3]) * t}
 end
@@ -5307,7 +5340,7 @@ for _, d in ipairs(script.Parent:GetDescendants()) do
 \tif d:IsA("Motor6D") then motors[d.Name] = d end
 end
 
--- urutan joint tiap frame: 1-6 bahu/siku/pergelangan (kiri, kanan), 7-12 pinggul/lutut/pergelangan kaki
+-- urutan joint tiap frame: 1-6 bahu/siku/pergelangan (kiri, kanan), 7-12 pinggul/lutut/pergelangan kaki, 13 hidung, 14-15 telinga
 local SET = {
 \t{motors.LeftShoulder, 1, 3},
 \t{motors.RightShoulder, 2, 4},
@@ -5339,6 +5372,11 @@ RunService.Heartbeat:Connect(function()
 \t\t\tlocal dir = norm(lerp(sub(jA[e[3]], jA[e[2]]), sub(jB[e[3]], jB[e[2]]), u))
 \t\t\tmo.Transform = rot(REST, mirror(dir))
 \t\tend
+\tend
+\tif motors.Neck then
+\t\tlocal upA = norm(sub(mid(jA[14], jA[15]), mid(jA[1], jA[2])))
+\t\tlocal upB = norm(sub(mid(jB[14], jB[15]), mid(jB[1], jB[2])))
+\t\tmotors.Neck.Transform = rot({0, 1, 0}, mirror(norm(lerp(upA, upB, u))))
 \tend
 end)
 `;
