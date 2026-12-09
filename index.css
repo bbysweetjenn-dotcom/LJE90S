@@ -61,10 +61,11 @@ nav button,
   font-family: 'Baloo 2', 'Arial Rounded MT Bold', ui-rounded, system-ui, sans-serif;
   font-weight: 800;
   letter-spacing: 0.01em;
-  -webkit-text-stroke: 0.9px #d8b4fe;
-  text-shadow: 0 2px 0 #a78bfa, 0 5px 0 rgba(96, 165, 250, 0.38), 0 9px 16px rgba(56, 189, 248, 0.28), 0 0 14px rgba(255, 255, 255, 0.72);
+  -webkit-text-stroke: 0;
+  text-shadow: none;
 }
 
+/* Font bubble tetap dipakai, warnanya mengikuti latar: gelap = putih, terang = hitam pekat. */
 h1,
 h2,
 h3,
@@ -72,7 +73,15 @@ h4,
 h5,
 h6,
 .tool-card > span:last-child {
-  color: #fff !important;
+  color: #000000 !important;
+}
+
+/* Judul di permukaan gelap (viewer 3D, popup, header brand) tetap putih pekat. */
+[class*='bg-ink'] h1,
+[class*='bg-ink'] h2,
+pre,
+code {
+  color: #ffffff;
 }
 
 p,
@@ -92,8 +101,9 @@ a,
 li,
 td,
 th {
-  -webkit-text-stroke: 0.35px rgba(216, 180, 254, 0.92);
-  text-shadow: 0 2px 0 rgba(167, 139, 250, 0.55), 0 5px 11px rgba(56, 189, 248, 0.22);
+  -webkit-text-stroke: 0;
+  text-shadow: none;
+  color: #000000;
 }
 
 .font-mono {
@@ -104,8 +114,30 @@ th {
   text-shadow: none;
 }
 
+/* Teks di atas permukaan gelap harus tetap putih pekat + bold. */
+pre,
+pre *,
+code,
+.font-mono.text-brand-light,
+pre .text-slate-200,
+pre .text-slate-300 {
+  color: #ffffff !important;
+}
+
+/* Label kecil di dalam panel gelap viewer/popup: putih, bukan abu tipis. */
+[class*='bg-\[\#0b1020\]'] p,
+[class*='bg-\[\#0b1020\]'] label,
+[class*='bg-\[\#0b1020\]'] a,
+[class*='bg-\[\#0b1020\]'] li,
+[class*='bg-\[\#0b1020\]'] span,
+pre p,
+pre label,
+pre span {
+  color: #ffffff;
+}
+
 .site-header .btn {
-  color: #fff !important;
+  color: #172554 !important;
 }
 
 button:focus-visible,
@@ -176,10 +208,9 @@ select:focus-visible {
 }
 
 .btn-ghost {
-  color: #fff !important;
   border: 1px solid rgba(255, 255, 255, 0.9);
   background: rgba(255, 255, 255, 0.72) !important;
-  color: #172554 !important;
+  color: #000000 !important;
   box-shadow: 0 8px 20px rgba(30, 64, 175, 0.1);
 }
 
@@ -217,6 +248,13 @@ select:focus-visible {
   -webkit-text-stroke: 0.7px #d8b4fe;
   text-shadow: 0 2px 0 #a78bfa, 0 4px 0 rgba(56, 189, 248, 0.5), 0 7px 12px rgba(14, 116, 144, 0.3);
   white-space: nowrap;
+}
+
+/* Wordmark logo dikecualikan dari aturan hitam global: kontrasnya dijaga di atas TV. */
+.logo-wordmark {
+  color: #fff !important;
+  -webkit-text-stroke: 0.7px #d8b4fe;
+  text-shadow: 0 2px 0 #a78bfa, 0 4px 0 rgba(56, 189, 248, 0.5), 0 7px 12px rgba(14, 116, 144, 0.3);
 }
 
 .logo-3d {
@@ -388,12 +426,32 @@ select:focus-visible {
 /* Keep utility surfaces translucent so the photo remains visible everywhere. */
 .bg-ink { background-color: rgba(255, 255, 255, 0.32) !important; }
 
+/* Teks samar di panel kaca terang diganti hitam/biru gelap pekat agar selalu terbaca. */
 .glass-panel .text-slate-200,
 .glass-panel .text-slate-300,
 .glass-panel .text-slate-400,
 .glass-panel .text-slate-500,
 .glass-panel .text-slate-600 {
-  color: #334155 !important;
+  color: #1e293b !important;
+}
+
+.text-slate-500,
+.text-slate-400 {
+  color: #334155;
+}
+
+.text-slate-300 {
+  color: #1e293b;
+}
+
+/* Deskripsi di atas latar gelap murni (viewer, popup) tetap putih. */
+[class*='bg-\[\#0b1020\]'] .text-slate-300,
+[class*='bg-\[\#0b1020\]'] .text-slate-400,
+[class*='bg-\[\#0b1020\]'] .text-slate-500,
+[class*='bg-black'] .text-slate-300,
+[class*='bg-black'] .text-slate-400,
+[class*='bg-black'] .text-slate-500 {
+  color: #f1f5f9;
 }
 
 input[type='range'] {

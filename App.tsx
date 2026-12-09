@@ -2,6 +2,7 @@ import { useDeferredValue, useEffect, useMemo, useRef, useState, type ChangeEven
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { GLTFExporter } from 'three/examples/jsm/exporters/GLTFExporter.js';
+import { OBJExporter } from 'three/examples/jsm/exporters/OBJExporter.js';
 import {
   Loader2,
   Copy,
@@ -4708,19 +4709,21 @@ interface PoseInst {
 }
 type PoseCtor = new (c: { locateFile: (f: string) => string }) => PoseInst;
 
-const mpBase = () => new URL('mediapipe/pose/', document.baseURI).toString();
+/* MediaPipe Pose dimuat dari CDN (internet), bukan dari folder lokal. */
+const MP_CDN = 'https://cdn.jsdelivr.net/npm/@mediapipe/pose@0.5.1675469404/';
+const mpBase = () => MP_CDN;
 
 let poseLib: Promise<PoseCtor> | null = null;
 function loadPoseLib(): Promise<PoseCtor> {
   if (!poseLib) {
     poseLib = new Promise<PoseCtor>((resolve, reject) => {
       const s = document.createElement('script');
-      s.src = mpBase() + 'pose.js';
+      s.src = `${MP_CDN}pose.js`;
       s.onload = () => {
         const P = (window as unknown as { Pose?: PoseCtor }).Pose;
         P ? resolve(P) : reject(new Error('Pose tidak tersedia'));
       };
-      s.onerror = () => reject(new Error('Model pelacak tubuh gagal dimuat'));
+      s.onerror = () => reject(new Error('Koneksi internet dibutuhkan untuk memuat pelacak tubuh'));
       document.head.appendChild(s);
     }).catch((e) => {
       poseLib = null;
@@ -5230,6 +5233,117 @@ function motionJson(m: Motion, source: string) {
   });
 }
 
+/** Script animasi Roblox (Lua) dari gerakan video: menggerakkan Motor6D rig R15. */
+function motionLua(m: Motion, name: string): string {
+  const step = Math.max(1, Math.round(m.fps / 15));
+  const J = [11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28];
+  const rows: string[] = [];
+  for (let i = 0; i < m.frames.length; i += step) {
+    const f = m.frames[i];
+    const hx = (f.world[23].x + f.world[24].x) / 2;
+    const hy = (f.world[23].y + f.world[24].y) / 2;
+    const hz = (f.world[23].z + f.world[24].z) / 2;
+    const vecs = J.map((j) => `{${(f.world[j].x - hx).toFixed(3)},${(-(f.world[j].y - hy)).toFixed(3)},${(-(f.world[j].z - hz)).toFixed(3)}}`);
+    rows.push(`{t=${(i / m.fps).toFixed(3)},j={${vecs.join(',')}}}`);
+  }
+  const dur = m.duration.toFixed(2);
+  return `--[[
+  Animasi Roblox dari video - LJE90S STUDIO
+  Nama  : ${name}
+  Durasi: ${dur} detik (${rows.length} keyframe)
+
+  CARA PAKAI
+  1. Taruh rig R15 (Rig Builder) di Workspace.
+  2. Masukkan Script ini ke DALAM rig (script.Parent = rig).
+  3. Play: rig ikut gerakan dari video.
+  Kalau gerakan kebalik kiri-kanan, ubah MIRROR jadi true.
+]]
+
+local RunService = game:GetService("RunService")
+
+local MIRROR = false
+local DUR = ${dur}
+
+local FRAMES = {
+\t${rows.join(',\n\t')}
+}
+
+local REST = {0, -1, 0}
+
+local function sub(a, b)
+\treturn {a[1] - b[1], a[2] - b[2], a[3] - b[3]}
+end
+
+local function len(a)
+\treturn math.sqrt(a[1] * a[1] + a[2] * a[2] + a[3] * a[3])
+end
+
+local function norm(a)
+\tlocal l = len(a)
+\tif l < 1e-6 then return {0, -1, 0} end
+\treturn {a[1] / l, a[2] / l, a[3] / l}
+end
+
+local function lerp(a, b, t)
+\treturn {a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t, a[3] + (b[3] - a[3]) * t}
+end
+
+local function rot(a, b)
+\tlocal d = math.clamp(a[1] * b[1] + a[2] * b[2] + a[3] * b[3], -1, 1)
+\tlocal ang = math.acos(d)
+\tlocal c = {a[2] * b[3] - a[3] * b[2], a[3] * b[1] - a[1] * b[3], a[1] * b[2] - a[2] * b[1]}
+\tlocal l = len(c)
+\tif l < 1e-5 then return CFrame.new() end
+\treturn CFrame.fromAxisAngle(Vector3.new(c[1] / l, c[2] / l, c[3] / l), ang)
+end
+
+local function mirror(v)
+\tif MIRROR then return {-v[1], v[2], v[3]} end
+\treturn v
+end
+
+local motors = {}
+for _, d in ipairs(script.Parent:GetDescendants()) do
+\tif d:IsA("Motor6D") then motors[d.Name] = d end
+end
+
+-- urutan joint tiap frame: 1-6 bahu/siku/pergelangan (kiri, kanan), 7-12 pinggul/lutut/pergelangan kaki
+local SET = {
+\t{motors.LeftShoulder, 1, 3},
+\t{motors.RightShoulder, 2, 4},
+\t{motors.LeftElbow, 3, 5},
+\t{motors.RightElbow, 4, 6},
+\t{motors.LeftHip, 7, 9},
+\t{motors.RightHip, 8, 10},
+\t{motors.LeftKnee, 9, 11},
+\t{motors.RightKnee, 10, 12},
+}
+
+local t0 = os.clock()
+RunService.Heartbeat:Connect(function()
+\tlocal t = (os.clock() - t0) % DUR
+\tlocal a, b, u = FRAMES[#FRAMES], FRAMES[1], 0
+\tfor k = 1, #FRAMES do
+\t\tlocal f1 = FRAMES[k]
+\t\tlocal f2 = FRAMES[k % #FRAMES + 1]
+\t\tif t >= f1.t and t < f2.t then
+\t\t\ta, b = f1, f2
+\t\t\tu = (t - f1.t) / math.max(1e-6, f2.t - f1.t)
+\t\t\tbreak
+\t\tend
+\tend
+\tlocal jA, jB = a.j, b.j
+\tfor _, e in ipairs(SET) do
+\t\tlocal mo = e[1]
+\t\tif mo then
+\t\t\tlocal dir = norm(lerp(sub(jA[e[3]], jA[e[2]]), sub(jB[e[3]], jB[e[2]]), u))
+\t\t\tmo.Transform = rot(REST, mirror(dir))
+\t\tend
+\tend
+end)
+`;
+}
+
 function VideoToRig() {
   const [phase, setPhase] = useState<Phase>('idle');
   const [pct, setPct] = useState(0);
@@ -5377,7 +5491,7 @@ function VideoToRig() {
       }
       void pose.close();
       if (!alive()) return;
-      if (found < Math.max(3, n * 0.2)) return fail('Orang tidak terdeteksi di video. Pastikan seluruh badan terlihat jelas, terang, dan tidak terlalu jauh.');
+      if (found < Math.max(3, n * 0.2)) return fail('Orang tidak terdeteksi, coba video yang lebih terang dan full badan');
 
       /* TAHAP 3 - CLEANING MOTION */
       const rawMotion: Motion = { fps, duration: dur, frames };
@@ -5418,7 +5532,7 @@ function VideoToRig() {
       setRaw(rawMotion);
       setPhase('ready');
     } catch (e) {
-      if (alive()) fail(e instanceof Error && /dimuat|Pose/.test(e.message) ? 'Model pelacak tubuh tidak bisa dimuat. Pastikan folder public/mediapipe/pose ikut ter-deploy.' : 'Pelacakan gagal. Coba video lain atau muat ulang halaman.');
+      if (alive()) fail(e instanceof Error && /internet|Pose/.test(e.message) ? 'Koneksi internet dibutuhkan untuk memuat pelacak tubuh. Periksa jaringan lalu coba lagi.' : 'Pelacakan gagal. Coba video lain atau muat ulang halaman.');
     }
   }
 
@@ -5428,6 +5542,7 @@ function VideoToRig() {
   const jitterDrop = baseJitter > 0 ? Math.max(0, Math.round((1 - curJitter / baseJitter) * 100)) : 0;
   const outName = fileSlug(animName) || DEFAULT_FILE_NAME;
   const outFile = `${FILE_PREFIX}_${outName}.json`;
+  const luaScript = useMemo(() => (motion ? motionLua(motion, outName) : ''), [motion, outName]);
 
   return (
     <div className="space-y-5">
@@ -5461,7 +5576,7 @@ function VideoToRig() {
 
       {phase === 'error' && (
         <Card>
-          <Notice kind="err">{err}</Notice>
+          <Notice kind="warn">{err}</Notice>
           <div className="mt-4 flex flex-wrap gap-2">
             <Btn onClick={reset}>Coba Lagi</Btn>
             <Btn variant="ghost" onClick={startDemo}>Lihat gerakan contoh</Btn>
@@ -5559,6 +5674,11 @@ function VideoToRig() {
               </Btn>
               <Btn variant="ghost" icon={<RefreshCw size={15} />} onClick={reset}>Video Baru</Btn>
             </div>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <CopyBtn text={luaScript} label="Copy Script Animasi Roblox (.lua)" small />
+              <DlBtn filename={`${outName}_script.lua`} content={luaScript} label="Download Script Animasi Roblox (.lua)" small />
+            </div>
+            <p className="mt-2 text-xs text-slate-500">Script Lua menggerakkan rig R15 sesuai gerakan video: taruh rig di Workspace, masukkan script ke dalam rig, lalu Play.</p>
             <p className="mt-3 text-xs text-slate-500">
               {motion.frames.length} frame @ {motion.fps} fps ({motion.duration.toFixed(1)} detik). File JSON berisi posisi 33 titik tubuh per frame untuk dipakai ulang; ini bukan file Animation Roblox yang langsung bisa di-publish.
             </p>
@@ -5617,7 +5737,7 @@ interface I3Result {
 
 const I3_FREE = 2;
 const I3_TEX: Record<string, number> = { Fast: 256, Standard: 512, Ultra: 1024, Max: 2048 };
-const I3_MESH: Record<string, number> = { Standard: 96, Ultra: 160, Max: 224 };
+const I3_MESH: Record<string, number> = { Standard: 140, Ultra: 220, Max: 300 };
 const I3_DEFAULT: I3Opts = {
   model: 'Prism 3.1',
   multiView: true,
@@ -6026,6 +6146,28 @@ async function buildI3(
     const prof = opts.model === 'Tripo P2' ? Math.sin((t * Math.PI) / 2) : Math.sqrt(1 - (1 - t) * (1 - t));
     z[i] = Math.max(0, thick * prof * (1 + detailW * (lum[i] - 0.5) * 2));
   }
+  /* haluskan kedalaman supaya permukaan licin seperti clay, bukan kotak-kotak */
+  for (let pass = 0; pass < 3; pass++) {
+    const srcZ = z.slice();
+    for (let y = 0; y < gh; y++)
+      for (let x = 0; x < gw; x++) {
+        const p = y * gw + x;
+        if (!fg[p]) continue;
+        let s = 0;
+        let w = 0;
+        for (let dy = -1; dy <= 1; dy++)
+          for (let dx = -1; dx <= 1; dx++) {
+            const nx = x + dx;
+            const ny = y + dy;
+            if (nx < 0 || ny < 0 || nx >= gw || ny >= gh) continue;
+            const q = ny * gw + nx;
+            if (!fg[q]) continue;
+            s += srcZ[q];
+            w++;
+          }
+        z[p] = w ? s / w : srcZ[p];
+      }
+  }
   progress(86);
   await tick();
 
@@ -6157,6 +6299,7 @@ interface I3Api {
   view: (k: 'front' | 'back' | 'top' | 'reset') => void;
   snapshot: () => Promise<Blob | null>;
   exportGlb: () => Promise<Blob | null>;
+  exportObj: () => string | null;
 }
 
 function I3Viewer({ group, auto, apiRef }: { group: THREE.Group | null; auto: boolean; apiRef: { current: I3Api | null } }) {
@@ -6196,6 +6339,43 @@ function I3Viewer({ group, auto, apiRef }: { group: THREE.Group | null; auto: bo
     const floor = new THREE.GridHelper(14, 28, 0x2563eb, 0x1b2a55);
     floor.position.y = -1.05;
     scene.add(floor);
+    /* partikel glitter mengambang di sekeliling model */
+    const sparkleTex = (() => {
+      const c = document.createElement('canvas');
+      c.width = 64;
+      c.height = 64;
+      const g = c.getContext('2d')!;
+      const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+      gr.addColorStop(0, 'rgba(255,255,255,1)');
+      gr.addColorStop(0.35, 'rgba(216,180,254,0.9)');
+      gr.addColorStop(1, 'rgba(168,85,247,0)');
+      g.fillStyle = gr;
+      g.fillRect(0, 0, 64, 64);
+      return new THREE.CanvasTexture(c);
+    })();
+    const SP_N = 160;
+    const spPos = new Float32Array(SP_N * 3);
+    for (let i = 0; i < SP_N; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const r = 1.5 + Math.random() * 1.9;
+      spPos[i * 3] = Math.cos(a) * r;
+      spPos[i * 3 + 1] = (Math.random() - 0.35) * 2.6;
+      spPos[i * 3 + 2] = Math.sin(a) * r;
+    }
+    const spGeo = new THREE.BufferGeometry();
+    spGeo.setAttribute('position', new THREE.BufferAttribute(spPos, 3));
+    const spMat = new THREE.PointsMaterial({
+      size: 0.14,
+      map: sparkleTex,
+      transparent: true,
+      opacity: 0.85,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      color: 0xe9d5ff,
+      sizeAttenuation: true,
+    });
+    const sparkles = new THREE.Points(spGeo, spMat);
+    scene.add(sparkles);
     const holder = new THREE.Group();
     scene.add(holder);
     const controls = new OrbitControls(cam, renderer.domElement);
@@ -6221,8 +6401,14 @@ function I3Viewer({ group, auto, apiRef }: { group: THREE.Group | null; auto: bo
     const ro = new ResizeObserver(resize);
     ro.observe(el);
     let raf = 0;
+    const t0 = performance.now();
     const loop = () => {
       raf = requestAnimationFrame(loop);
+      const et = (performance.now() - t0) / 1000;
+      sparkles.rotation.y = et * 0.24;
+      sparkles.position.y = Math.sin(et * 0.8) * 0.15;
+      spMat.opacity = 0.55 + 0.3 * Math.sin(et * 2.1);
+      spMat.size = 0.11 + 0.05 * (0.5 + 0.5 * Math.sin(et * 3.3));
       if (goal.v) {
         cam.position.lerp(goal.v, 0.16);
         if (cam.position.distanceTo(goal.v) < 0.01) goal.v = null;
@@ -6257,10 +6443,18 @@ function I3Viewer({ group, auto, apiRef }: { group: THREE.Group | null; auto: bo
           );
         });
       },
+      exportObj() {
+        const g = holder.children[0];
+        if (!g) return null;
+        return new OBJExporter().parse(g);
+      },
     };
     return () => {
       cancelAnimationFrame(raf);
       ro.disconnect();
+      spGeo.dispose();
+      spMat.dispose();
+      sparkleTex.dispose();
       controls.dispose();
       renderer.dispose();
       el.removeChild(renderer.domElement);
@@ -6739,6 +6933,11 @@ function ImageTo3DTool({ onBack }: TP) {
     if (b) downloadBlob(`${base}.glb`, b);
     else setErr('Export GLB gagal.');
   }
+  function dlObj() {
+    const s = apiRef.current?.exportObj();
+    if (s) downloadText(`${base}.obj`, s, 'text/plain');
+    else setErr('Export OBJ gagal.');
+  }
 
   const noImage = section === 'image' ? queue.length === 0 : !text.trim();
   const profileName = email.split('@')[0];
@@ -6855,8 +7054,9 @@ function ImageTo3DTool({ onBack }: TP) {
               <Btn variant="ghost" icon={<Upload size={15} />} onClick={() => setUpOpen(true)}>UPLOAD KE ROBLOX SAYA</Btn>
               <Btn variant="ghost" icon={<Download size={15} />} onClick={() => void dlPng()}>DOWNLOAD PREVIEW (.png)</Btn>
             </div>
-            <div className="text-center">
-              <button type="button" onClick={() => void dlGlb()} className="text-xs font-semibold text-brand-light hover:text-white">Download juga sebagai .glb</button>
+            <div className="grid gap-2 sm:grid-cols-2">
+              <Btn variant="ghost" icon={<Download size={15} />} onClick={() => void dlGlb()}>DOWNLOAD .GLB</Btn>
+              <Btn variant="ghost" icon={<Download size={15} />} onClick={dlObj}>DOWNLOAD .OBJ</Btn>
             </div>
             {msg && <Notice kind="ok">{msg}</Notice>}
             <p className="text-center text-sm font-semibold text-slate-300">Model 3D ini dari gambar kamu. Cek lagi di Roblox Studio.</p>
