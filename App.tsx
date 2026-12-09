@@ -5009,132 +5009,152 @@ function basisQ(x: THREE.Vector3, y: THREE.Vector3): THREE.Quaternion | null {
   return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(X, Y, Z));
 }
 
+type RigType = 'R6' | 'R15';
+
 class RobloxRig {
   root = new THREE.Group();
   private b: Record<string, THREE.Group> = {};
-  private mats: THREE.MeshStandardMaterial[] = [];
+  private mat: THREE.MeshStandardMaterial;
+  private faceMat: THREE.MeshStandardMaterial;
 
-  constructor() {
-    /* R15 asli: badan membulat seperti plastik Roblox, bukan balok. */
-    const skin = this.plastic(0xf5cd30);
-    const shirt = this.plastic(0x0d69ac);
-    const pants = this.plastic(0x4b974b);
-    const face = this.plastic(0x1f2937);
+  constructor(private type: RigType) {
+    this.mat = new THREE.MeshStandardMaterial({ color: 0xa3a2a5, roughness: 0.72, metalness: 0 });
+    this.faceMat = new THREE.MeshStandardMaterial({ color: 0x20252b, roughness: 0.55, metalness: 0 });
+    if (type === 'R6') this.buildR6();
+    else this.buildR15();
+  }
 
-    const mk = (name: string, parent: THREE.Object3D, x: number, y: number, z: number) => {
-      const g = new THREE.Group();
-      g.position.set(x, y, z);
-      parent.add(g);
-      this.b[name] = g;
-      return g;
-    };
-    const capsule = (parent: THREE.Object3D, r: number, len: number, x: number, y: number, z: number, mat: THREE.MeshStandardMaterial) => {
-      const m = new THREE.Mesh(new THREE.CapsuleGeometry(r, len, 6, 22), mat);
-      m.position.set(x, y, z);
-      m.castShadow = true;
-      m.receiveShadow = true;
-      parent.add(m);
-      return m;
-    };
-    const ball = (parent: THREE.Object3D, r: number, x: number, y: number, z: number, mat: THREE.MeshStandardMaterial) => {
-      const m = new THREE.Mesh(new THREE.SphereGeometry(r, 26, 20), mat);
-      m.position.set(x, y, z);
-      m.castShadow = true;
-      m.receiveShadow = true;
-      parent.add(m);
-      return m;
-    };
+  private group(name: string, parent: THREE.Object3D, x: number, y: number, z: number) {
+    const g = new THREE.Group();
+    g.position.set(x, y, z);
+    parent.add(g);
+    this.b[name] = g;
+    return g;
+  }
 
-    const lower = mk('LowerTorso', this.root, 0, UL + LL + FOOT, 0);
-    capsule(lower, 0.42, 0.35, 0, 0.15, 0, shirt);
-    ball(lower, 0.42, 0, 0.05, 0, shirt);
-    const upper = mk('UpperTorso', lower, 0, 0.4, 0);
-    capsule(upper, 0.55, 0.75, 0, 0.7, 0, shirt);
+  private box(parent: THREE.Object3D, w: number, h: number, d: number, x: number, y: number, z: number, material = this.mat) {
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
+    mesh.position.set(x, y, z);
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    parent.add(mesh);
+    return mesh;
+  }
 
-    const head = mk('Head', upper, 0, UT, 0);
-    ball(head, 0.6, 0, 0.55, 0, skin);
-    for (const sx of [-0.21, 0.21]) {
-      const eye = ball(head, 0.075, sx, 0.62, 0.5, face);
-      eye.scale.set(1, 1.5, 0.5);
+  private face(head: THREE.Object3D) {
+    for (const x of [-0.22, 0.22]) {
+      const eye = new THREE.Mesh(new THREE.SphereGeometry(0.075, 16, 12), this.faceMat);
+      eye.position.set(x, 0.7, 0.61);
+      eye.scale.set(1, 1.45, 0.45);
+      head.add(eye);
     }
-    const smile = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.05, 10, 26, Math.PI), face);
-    smile.position.set(0, 0.44, 0.52);
+    const smile = new THREE.Mesh(new THREE.TorusGeometry(0.23, 0.045, 8, 24, Math.PI), this.faceMat);
+    smile.position.set(0, 0.47, 0.61);
     smile.rotation.set(-0.12, 0, Math.PI);
     head.add(smile);
+  }
 
-    for (const [S, s] of [['L', 1], ['R', -1]] as const) {
-      const ua = mk(`${S}UpperArm`, upper, s * 0.82, UT - 0.25, 0);
-      ball(ua, 0.24, 0, 0, 0, skin);
-      capsule(ua, 0.22, 0.62, 0, -UA / 2, 0, skin);
-      const la = mk(`${S}LowerArm`, ua, 0, -UA, 0);
-      ball(la, 0.2, 0, 0, 0, skin);
-      capsule(la, 0.19, 0.56, 0, -LA / 2, 0, skin);
-      const hd = mk(`${S}Hand`, la, 0, -LA, 0);
-      ball(hd, 0.26, 0, -0.05, 0, skin);
-
-      const ul = mk(`${S}UpperLeg`, lower, s * 0.5, 0, 0);
-      ball(ul, 0.27, 0, 0, 0, pants);
-      capsule(ul, 0.26, 0.58, 0, -UL / 2, 0, pants);
-      const ll = mk(`${S}LowerLeg`, ul, 0, -UL, 0);
-      ball(ll, 0.23, 0, 0, 0, pants);
-      capsule(ll, 0.22, 0.52, 0, -LL / 2, 0, pants);
-      const ft = mk(`${S}Foot`, ll, 0, -LL, 0);
-      const shoe = capsule(ft, 0.18, 0.42, 0, -0.12, 0.16, pants);
-      shoe.rotation.x = Math.PI / 2;
+  private buildR6() {
+    const torso = this.group('Torso', this.root, 0, 4, 0);
+    this.box(torso, 2, 2, 1, 0, 1, 0);
+    const head = this.group('Head', torso, 0, 2, 0);
+    this.box(head, 1.2, 1.2, 1.2, 0, 0.6, 0);
+    this.face(head);
+    for (const [side, x] of [['Left', -1.5], ['Right', 1.5]] as const) {
+      const arm = this.group(`${side} Arm`, torso, x, 2, 0);
+      this.box(arm, 1, 2, 1, 0, -1, 0);
+      const leg = this.group(`${side} Leg`, this.root, x / 3, 2, 0);
+      this.box(leg, 1, 2, 1, 0, -1, 0);
     }
   }
 
-  private plastic(color: number) {
-    const m = new THREE.MeshStandardMaterial({ color, roughness: 0.32, metalness: 0.02 });
-    this.mats.push(m);
-    return m;
+  private buildR15() {
+    const lower = this.group('LowerTorso', this.root, 0, 2.7, 0);
+    this.box(lower, 1.7, 0.8, 1, 0, 0.4, 0);
+    const upper = this.group('UpperTorso', lower, 0, 0.8, 0);
+    this.box(upper, 2, 1.4, 1, 0, 0.7, 0);
+    const head = this.group('Head', upper, 0, 1.4, 0);
+    this.box(head, 1.2, 1.2, 1.2, 0, 0.6, 0);
+    this.face(head);
+    for (const [side, x] of [['L', -1], ['R', 1]] as const) {
+      const ua = this.group(`${side}UpperArm`, upper, x * 1.45, 1.2, 0);
+      this.box(ua, 0.8, 1.1, 0.8, 0, -0.55, 0);
+      const la = this.group(`${side}LowerArm`, ua, 0, -1.1, 0);
+      this.box(la, 0.72, 1, 0.72, 0, -0.5, 0);
+      const hand = this.group(`${side}Hand`, la, 0, -1, 0);
+      this.box(hand, 0.75, 0.4, 0.75, 0, -0.2, 0);
+      const ul = this.group(`${side}UpperLeg`, lower, x * 0.48, 0, 0);
+      this.box(ul, 0.9, 1.3, 0.9, 0, -0.65, 0);
+      const ll = this.group(`${side}LowerLeg`, ul, 0, -1.3, 0);
+      this.box(ll, 0.82, 1.3, 0.82, 0, -0.65, 0);
+      const foot = this.group(`${side}Foot`, ll, 0, -1.3, 0);
+      this.box(foot, 0.86, 0.4, 1.2, 0, -0.2, 0.12);
+    }
   }
 
   dispose() {
     this.root.traverse((o) => {
-      const m = o as THREE.Mesh;
-      if (m.geometry) m.geometry.dispose();
+      const mesh = o as THREE.Mesh;
+      if (mesh.geometry) mesh.geometry.dispose();
     });
-    for (const m of this.mats) m.dispose();
+    this.mat.dispose();
+    this.faceMat.dispose();
   }
 
-  /** Terapkan pose dari landmark dunia MediaPipe (x kanan, y bawah, z menjauhi kamera). */
   pose(w: Lm[]) {
     const P = (i: number) => new THREE.Vector3(w[i].x, -w[i].y, -w[i].z);
     const ok = (...ids: number[]) => ids.every((i) => w[i].v > 0.35);
     const I = new THREE.Quaternion();
     const inv = (q: THREE.Quaternion) => q.clone().invert();
+    const pt = (i: number) => (ok(i) ? P(i) : null);
+    const mid = (i: number, j: number) => (ok(i, j) ? P(i).add(P(j)).multiplyScalar(0.5) : null);
 
+    let bodyQ = I;
     let lowerQ = I;
     let upperQ = I;
     let headQ = I;
     if (ok(11, 12, 23, 24)) {
       const up = P(11).add(P(12)).multiplyScalar(0.5).sub(P(23).add(P(24)).multiplyScalar(0.5));
-      lowerQ = basisQ(P(23).sub(P(24)), up) ?? I;
-      upperQ = basisQ(P(11).sub(P(12)), up) ?? I;
+      bodyQ = basisQ(P(11).sub(P(12)), up) ?? I;
+      lowerQ = basisQ(P(23).sub(P(24)), up) ?? bodyQ;
+      upperQ = bodyQ;
       if (ok(7, 8)) {
         const neck = P(7).add(P(8)).multiplyScalar(0.5).sub(P(11).add(P(12)).multiplyScalar(0.5));
-        headQ = basisQ(P(7).sub(P(8)), neck) ?? upperQ;
-      } else headQ = upperQ;
+        headQ = basisQ(P(7).sub(P(8)), neck) ?? bodyQ;
+      } else headQ = bodyQ;
     }
-    this.b.LowerTorso.quaternion.copy(lowerQ);
-    this.b.UpperTorso.quaternion.copy(inv(lowerQ).multiply(upperQ));
-    this.b.Head.quaternion.copy(inv(upperQ).multiply(headQ));
 
-    const seg = (name: string, a: THREE.Vector3 | null, bb: THREE.Vector3 | null, rest: THREE.Vector3, parentQ: THREE.Quaternion) => {
+    const seg = (name: string, a: THREE.Vector3 | null, end: THREE.Vector3 | null, rest: THREE.Vector3, parentQ: THREE.Quaternion) => {
       let q = I;
-      if (a && bb) {
-        const d = bb.clone().sub(a);
+      if (a && end) {
+        const d = end.clone().sub(a);
         if (d.lengthSq() > 1e-8) q = new THREE.Quaternion().setFromUnitVectors(rest, d.normalize());
       }
       this.b[name].quaternion.copy(inv(parentQ).multiply(q));
       return q;
     };
-    const pt = (i: number) => (ok(i) ? P(i) : null);
-    const mid = (i: number, j: number) => (ok(i, j) ? P(i).add(P(j)).multiplyScalar(0.5) : null);
 
+    if (this.type === 'R6') {
+      this.b.Torso.quaternion.copy(bodyQ);
+      this.b.Head.quaternion.copy(inv(bodyQ).multiply(headQ));
+      for (const [S, o] of [['Left', 0], ['Right', 1]] as const) {
+        const sh = 11 + o;
+        const wr = 15 + o;
+        const hp = 23 + o;
+        const an = 27 + o;
+        const hand = mid(17 + o, 19 + o) ?? pt(wr);
+        seg(`${S} Arm`, pt(sh), hand, REST_DOWN, bodyQ);
+        seg(`${S} Leg`, pt(hp), pt(an), REST_DOWN, I);
+      }
+      return;
+    }
+
+    this.b.LowerTorso.quaternion.copy(lowerQ);
+    this.b.UpperTorso.quaternion.copy(inv(lowerQ).multiply(upperQ));
+    this.b.Head.quaternion.copy(inv(upperQ).multiply(headQ));
     for (const [S, o] of [['L', 0], ['R', 1]] as const) {
-      const sh = 11 + o, el = 13 + o, wr = 15 + o, pk = 17 + o, ix = 19 + o;
+      const sh = 11 + o, el = 13 + o, wr = 15 + o;
+      const pk = 17 + o, ix = 19 + o;
       const hp = 23 + o, kn = 25 + o, an = 27 + o, hl = 29 + o, to = 31 + o;
       const qUA = seg(`${S}UpperArm`, pt(sh), pt(el), REST_DOWN, upperQ);
       const qLA = seg(`${S}LowerArm`, pt(el), pt(wr), REST_DOWN, qUA);
@@ -5146,7 +5166,7 @@ class RobloxRig {
   }
 }
 
-function RigViewport({ motion, getTime }: { motion: Motion; getTime: () => number }) {
+function RigViewport({ motion, getTime, rigType }: { motion: Motion; getTime: () => number; rigType: RigType }) {
   const host = useRef<HTMLDivElement>(null);
   const timeRef = useRef(getTime);
   timeRef.current = getTime;
@@ -5173,9 +5193,9 @@ function RigViewport({ motion, getTime }: { motion: Motion; getTime: () => numbe
     scene.background = new THREE.Color(0x070b18);
     scene.fog = new THREE.Fog(0x070b18, 22, 48);
     const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
-    camera.position.set(0, 5.2, 15);
+    camera.position.set(0, 4.2, 15);
     const controls = new OrbitControls(camera, renderer.domElement);
-    controls.target.set(0, 3.2, 0);
+    controls.target.set(0, 3.4, 0);
     controls.enableDamping = true;
     controls.maxPolarAngle = Math.PI * 0.49;
     controls.minDistance = 6;
@@ -5197,9 +5217,8 @@ function RigViewport({ motion, getTime }: { motion: Motion; getTime: () => numbe
     grid.position.y = 0.01;
     scene.add(grid);
 
-    const rig = new RobloxRig();
+    const rig = new RobloxRig(rigType);
     scene.add(rig.root);
-
     const resize = () => {
       const w = el.clientWidth || 600;
       const h = el.clientHeight || 420;
@@ -5226,11 +5245,12 @@ function RigViewport({ motion, getTime }: { motion: Motion; getTime: () => numbe
       controls.dispose();
       rig.dispose();
       grid.geometry.dispose();
+      (floor.material as THREE.Material).dispose();
       floor.geometry.dispose();
       renderer.dispose();
       renderer.domElement.remove();
     };
-  }, []);
+  }, [rigType]);
 
   return (
     <div className="relative h-[26rem] w-full overflow-hidden rounded-xl border border-white/10 md:h-[32rem]">
@@ -5264,120 +5284,136 @@ function motionJson(m: Motion, source: string) {
 /** Script animasi Roblox (Lua) dari gerakan video: menggerakkan Motor6D rig R15. */
 function motionLua(m: Motion, name: string): string {
   const step = Math.max(1, Math.round(m.fps / 15));
-  // 1-12: bahu/siku/pergelangan & pinggul/lutut/pergelangan kaki; 13 hidung; 14-15 telinga (untuk leher)
-  const J = [11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28, 0, 7, 8];
+  const joints = [11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28, 0, 7, 8, 17, 19, 18, 20, 29, 31, 30, 32];
   const rows: string[] = [];
   for (let i = 0; i < m.frames.length; i += step) {
     const f = m.frames[i];
     const hx = (f.world[23].x + f.world[24].x) / 2;
     const hy = (f.world[23].y + f.world[24].y) / 2;
     const hz = (f.world[23].z + f.world[24].z) / 2;
-    const vecs = J.map((j) => `{${(f.world[j].x - hx).toFixed(3)},${(-(f.world[j].y - hy)).toFixed(3)},${(-(f.world[j].z - hz)).toFixed(3)}}`);
-    rows.push(`{t=${(i / m.fps).toFixed(3)},j={${vecs.join(',')}}}`);
+    const values = joints.map((j) => `{${(f.world[j].x - hx).toFixed(3)},${(-(f.world[j].y - hy)).toFixed(3)},${(-(f.world[j].z - hz)).toFixed(3)}}`);
+    rows.push(`{t=${(i / m.fps).toFixed(3)},j={${values.join(',')}}}`);
   }
   const dur = m.duration.toFixed(2);
   return `--[[
-  Animasi Roblox dari video - LJE90S STUDIO
-  Nama  : ${name}
-  Durasi: ${dur} detik (${rows.length} keyframe)
+  Animasi universal R6/R15 - LJE90S STUDIO
+  Nama: ${name}
+  Durasi: ${dur} detik
 
-  CARA PAKAI
-  1. Taruh rig R15 (Rig Builder) di Workspace.
-  2. Masukkan Script ini ke DALAM rig (script.Parent = rig).
-  3. Play: rig ikut gerakan dari video.
-  Kalau gerakan kebalik kiri-kanan, ubah MIRROR jadi true.
+  Bisa dipakai di semua avatar / semua bundle.
+  CARA PAKAI: taruh Script ini di dalam model karakter R6 atau R15 di Workspace,
+  lalu tekan Play. Script otomatis mencari Motor6D standar Roblox.
 ]]
 
 local RunService = game:GetService("RunService")
-
-local MIRROR = false
 local DUR = ${dur}
+local MIRROR = false
 
 local FRAMES = {
-\t${rows.join(',\n\t')}
+  ${rows.join(',\n  ')}
 }
 
-local REST = {0, -1, 0}
+local function find(names)
+  for _, d in ipairs(script.Parent:GetDescendants()) do
+    if d:IsA("Motor6D") then
+      for _, name in ipairs(names) do
+        if d.Name == name then return d end
+      end
+    end
+  end
+  return nil
+end
 
 local function sub(a, b)
-\treturn {a[1] - b[1], a[2] - b[2], a[3] - b[3]}
-end
-
-local function len(a)
-\treturn math.sqrt(a[1] * a[1] + a[2] * a[2] + a[3] * a[3])
-end
-
-local function norm(a)
-\tlocal l = len(a)
-\tif l < 1e-6 then return {0, -1, 0} end
-\treturn {a[1] / l, a[2] / l, a[3] / l}
+  return {a[1] - b[1], a[2] - b[2], a[3] - b[3]}
 end
 
 local function mid(a, b)
-\treturn {(a[1] + b[1]) / 2, (a[2] + b[2]) / 2, (a[3] + b[3]) / 2}
+  return {(a[1] + b[1]) / 2, (a[2] + b[2]) / 2, (a[3] + b[3]) / 2}
+end
+
+local function length(a)
+  return math.sqrt(a[1] * a[1] + a[2] * a[2] + a[3] * a[3])
+end
+
+local function normalize(a)
+  local l = length(a)
+  if l < 1e-6 then return {0, -1, 0} end
+  return {a[1] / l, a[2] / l, a[3] / l}
 end
 
 local function lerp(a, b, t)
-\treturn {a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t, a[3] + (b[3] - a[3]) * t}
+  return {a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t, a[3] + (b[3] - a[3]) * t}
 end
 
-local function rot(a, b)
-\tlocal d = math.clamp(a[1] * b[1] + a[2] * b[2] + a[3] * b[3], -1, 1)
-\tlocal ang = math.acos(d)
-\tlocal c = {a[2] * b[3] - a[3] * b[2], a[3] * b[1] - a[1] * b[3], a[1] * b[2] - a[2] * b[1]}
-\tlocal l = len(c)
-\tif l < 1e-5 then return CFrame.new() end
-\treturn CFrame.fromAxisAngle(Vector3.new(c[1] / l, c[2] / l, c[3] / l), ang)
+local function mirrored(v)
+  if MIRROR then return {-v[1], v[2], v[3]} end
+  return v
 end
 
-local function mirror(v)
-\tif MIRROR then return {-v[1], v[2], v[3]} end
-\treturn v
+local function rotation(from, to)
+  local d = math.clamp(from[1] * to[1] + from[2] * to[2] + from[3] * to[3], -1, 1)
+  local axis = {from[2] * to[3] - from[3] * to[2], from[3] * to[1] - from[1] * to[3], from[1] * to[2] - from[2] * to[1]}
+  local l = length(axis)
+  if l < 1e-5 then return CFrame.new() end
+  return CFrame.fromAxisAngle(Vector3.new(axis[1] / l, axis[2] / l, axis[3] / l), math.acos(d))
 end
 
-local motors = {}
-for _, d in ipairs(script.Parent:GetDescendants()) do
-\tif d:IsA("Motor6D") then motors[d.Name] = d end
+local function apply(motor, a, b, rest)
+  if motor then motor.Transform = rotation(rest, mirrored(normalize(sub(b, a)))) end
 end
 
--- urutan joint tiap frame: 1-6 bahu/siku/pergelangan (kiri, kanan), 7-12 pinggul/lutut/pergelangan kaki, 13 hidung, 14-15 telinga
-local SET = {
-\t{motors.LeftShoulder, 1, 3},
-\t{motors.RightShoulder, 2, 4},
-\t{motors.LeftElbow, 3, 5},
-\t{motors.RightElbow, 4, 6},
-\t{motors.LeftHip, 7, 9},
-\t{motors.RightHip, 8, 10},
-\t{motors.LeftKnee, 9, 11},
-\t{motors.RightKnee, 10, 12},
+local j = {
+  leftShoulder = find({"LeftShoulder", "Left Shoulder"}), rightShoulder = find({"RightShoulder", "Right Shoulder"}),
+  leftElbow = find({"LeftElbow"}), rightElbow = find({"RightElbow"}),
+  leftWrist = find({"LeftWrist", "Left Wrist"}), rightWrist = find({"RightWrist", "Right Wrist"}),
+  leftHip = find({"LeftHip", "Left Hip"}), rightHip = find({"RightHip", "Right Hip"}),
+  leftKnee = find({"LeftKnee"}), rightKnee = find({"RightKnee"}),
+  leftAnkle = find({"LeftAnkle", "Left Ankle"}), rightAnkle = find({"RightAnkle", "Right Ankle"}),
+  neck = find({"Neck"}),
 }
+local isR15 = j.leftElbow ~= nil or j.leftWrist ~= nil
 
-local t0 = os.clock()
+local function applyPose(a, b, u)
+  local x = {}
+  for i = 1, #a do x[i] = lerp(a[i], b[i], u) end
+  if isR15 then
+    apply(j.leftShoulder, x[1], x[3], {0, -1, 0})
+    apply(j.rightShoulder, x[2], x[4], {0, -1, 0})
+    apply(j.leftElbow, x[3], x[5], {0, -1, 0})
+    apply(j.rightElbow, x[4], x[6], {0, -1, 0})
+    apply(j.leftWrist, x[5], mid(x[16], x[17]), {0, -1, 0})
+    apply(j.rightWrist, x[6], mid(x[18], x[19]), {0, -1, 0})
+    apply(j.leftHip, x[7], x[9], {0, -1, 0})
+    apply(j.rightHip, x[8], x[10], {0, -1, 0})
+    apply(j.leftKnee, x[9], x[11], {0, -1, 0})
+    apply(j.rightKnee, x[10], x[12], {0, -1, 0})
+    apply(j.leftAnkle, x[11], x[21], {0, 0, 1})
+    apply(j.rightAnkle, x[12], x[23], {0, 0, 1})
+  else
+    apply(j.leftShoulder, x[1], x[5], {0, -1, 0})
+    apply(j.rightShoulder, x[2], x[6], {0, -1, 0})
+    apply(j.leftHip, x[7], x[11], {0, -1, 0})
+    apply(j.rightHip, x[8], x[12], {0, -1, 0})
+  end
+  if j.neck then apply(j.neck, mid(x[1], x[2]), x[13], {0, 1, 0}) end
+end
+
+local started = os.clock()
 RunService.Heartbeat:Connect(function()
-\tlocal t = (os.clock() - t0) % DUR
-\tlocal a, b, u = FRAMES[#FRAMES], FRAMES[1], 0
-\tfor k = 1, #FRAMES do
-\t\tlocal f1 = FRAMES[k]
-\t\tlocal f2 = FRAMES[k % #FRAMES + 1]
-\t\tif t >= f1.t and t < f2.t then
-\t\t\ta, b = f1, f2
-\t\t\tu = (t - f1.t) / math.max(1e-6, f2.t - f1.t)
-\t\t\tbreak
-\t\tend
-\tend
-\tlocal jA, jB = a.j, b.j
-\tfor _, e in ipairs(SET) do
-\t\tlocal mo = e[1]
-\t\tif mo then
-\t\t\tlocal dir = norm(lerp(sub(jA[e[3]], jA[e[2]]), sub(jB[e[3]], jB[e[2]]), u))
-\t\t\tmo.Transform = rot(REST, mirror(dir))
-\t\tend
-\tend
-\tif motors.Neck then
-\t\tlocal upA = norm(sub(mid(jA[14], jA[15]), mid(jA[1], jA[2])))
-\t\tlocal upB = norm(sub(mid(jB[14], jB[15]), mid(jB[1], jB[2])))
-\t\tmotors.Neck.Transform = rot({0, 1, 0}, mirror(norm(lerp(upA, upB, u))))
-\tend
+  local t = (os.clock() - started) % DUR
+  local a, b = FRAMES[#FRAMES], FRAMES[1]
+  local u = 0
+  for i = 1, #FRAMES do
+    local f1 = FRAMES[i]
+    local f2 = FRAMES[i % #FRAMES + 1]
+    if t >= f1.t and t < f2.t then
+      a, b = f1.j, f2.j
+      u = (t - f1.t) / math.max(0.0001, f2.t - f1.t)
+      break
+    end
+  end
+  applyPose(a, b, u)
 end)
 `;
 }
@@ -5395,6 +5431,7 @@ function VideoToRig() {
   const [demo, setDemo] = useState(false);
   const [drag, setDrag] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [rigType, setRigType] = useState<RigType>('R15');
   const run = useRef(0);
   const procVideo = useRef<HTMLVideoElement>(null);
   const overlay = useRef<HTMLCanvasElement>(null);
@@ -5680,12 +5717,28 @@ function VideoToRig() {
                 <p className="mt-3 text-xs text-slate-400">Output: {motion.fps} FPS • interpolasi Catmull-Rom • tracking hilang = pose terakhir ditahan.</p>
               </Card>
             </div>
-            <Card title="Rig Roblox R15 - READY">
+            <Card title={`Rig Roblox ${rigType} - READY`}>
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                <span className="text-sm font-black text-slate-900">Pilih Rig Preview</span>
+                <div className="flex overflow-hidden rounded-xl border border-white/40 bg-white/60 p-1">
+                  {(['R6', 'R15'] as const).map((kind) => (
+                    <button
+                      key={kind}
+                      type="button"
+                      onClick={() => setRigType(kind)}
+                      className={`rounded-lg px-4 py-1.5 text-sm font-black transition ${rigType === kind ? 'bg-brand text-white' : 'text-slate-900 hover:bg-white'}`}
+                    >
+                      {kind}
+                    </button>
+                  ))}
+                </div>
+              </div>
               <RigViewport
                 motion={motion}
+                rigType={rigType}
                 getTime={() => (demo ? ((performance.now() - demoStart.current) / 1000) % motion.duration : readyVideo.current?.currentTime ?? 0)}
               />
-              <p className="mt-2 text-xs text-slate-500">Rig mengikuti gerakan video. Geser untuk memutar kamera, scroll untuk zoom.</p>
+              <p className="mt-2 text-xs text-slate-500">Rig {rigType} mengikuti gerakan video. Geser untuk memutar kamera, scroll untuk zoom.</p>
             </Card>
           </div>
           <Card title="Hasil">
@@ -5713,10 +5766,10 @@ function VideoToRig() {
               <Btn variant="ghost" icon={<RefreshCw size={15} />} onClick={reset}>Video Baru</Btn>
             </div>
             <div className="mt-3 flex flex-wrap gap-2">
-              <CopyBtn text={luaScript} label="Copy Script Animasi Roblox (.lua)" small />
-              <DlBtn filename={`${outName}_script.lua`} content={luaScript} label="Download Script Animasi Roblox (.lua)" small />
+              <CopyBtn text={luaScript} label="Copy Script Universal R6/R15 (.lua)" small />
+              <DlBtn filename={`${outName}_R6_R15_universal.lua`} content={luaScript} label="Download Script Universal R6/R15 (.lua)" small />
             </div>
-            <p className="mt-2 text-xs text-slate-500">Script Lua menggerakkan rig R15 sesuai gerakan video: taruh rig di Workspace, masukkan script ke dalam rig, lalu Play.</p>
+            <p className="mt-2 text-xs text-slate-500">Bisa dipakai di semua avatar / semua bundle. Script otomatis mendeteksi R6 atau R15 dan memakai Motor6D standar Roblox.</p>
             <p className="mt-3 text-xs text-slate-500">
               {motion.frames.length} frame @ {motion.fps} fps ({motion.duration.toFixed(1)} detik). File JSON berisi posisi 33 titik tubuh per frame untuk dipakai ulang; ini bukan file Animation Roblox yang langsung bisa di-publish.
             </p>
